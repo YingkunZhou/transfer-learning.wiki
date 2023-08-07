@@ -381,15 +381,85 @@ VulkanDevice* get_gpu_device(int device_index) {
                 void VkMat::create(int _w, size_t _elemsize, VkAllocator* _allocator) {
                     /* /media/loongson/phd19/home/zhou/graduate9/work/ncnn/src/allocator.cpp:675 */
                     VkBufferMemory* VkBlobAllocator::fastMalloc(size_t size)
+                        **NCNN_LOGE
                 }
                 dummy_image.create(1, 4u, dummy_allocator);
                 /* /media/loongson/phd19/home/zhou/graduate9/work/ncnn/src/mat.cpp:855 */
                 void VkImageMat::create(int _w, size_t _elemsize, VkAllocator* _allocator) {
                     /* /media/loongson/phd19/home/zhou/graduate9/work/ncnn/src/allocator.cpp:860 */
-                    VkImageMemory* VkBlobAllocator::fastMalloc(int w, int h, int c, size_t elemsize, int elempack)
+                    VkImageMemory* VkBlobAllocator::fastMalloc(int w, int h, int c, size_t elemsize, int elempack) {
+                        VkImageMemory* ptr = new VkImageMemory;
+                        ptr->image = create_image(width, height, depth, format, VK_IMAGE_TILING_OPTIMAL, VK_IMAGE_USAGE_SAMPLED_BIT | VK_IMAGE_USAGE_STORAGE_BIT | VK_IMAGE_USAGE_TRANSFER_SRC_BIT | VK_IMAGE_USAGE_TRANSFER_DST_BIT);
+                        /* /media/loongson/phd19/home/zhou/graduate9/work/ncnn/src/allocator.cpp:503 */
+                        VkImage VkAllocator::create_image(int width, int height, int depth, VkFormat format, VkImageTiling tiling, VkImageUsageFlags usage) {
+                            VkResult ret = <<vkCreateImage(vkdev->vkdevice(), &imageCreateInfo, 0, &image);
+                        }
+                        vkGetImageMemoryRequirements(vkdev->vkdevice(), ptr->image, &memoryRequirements); | VkMemoryRequirements memoryRequirements;
+                        ptr->imageview = create_imageview(ptr->image, format)
+                        /* /media/loongson/phd19/home/zhou/graduate9/work/ncnn/src/allocator.cpp:535 */
+                        VkImageView VkAllocator::create_imageview(VkImage image, VkFormat format)
+                            VkResult ret = <<vkCreateImageView(vkdev->vkdevice(), &imageViewCreateInfo, 0, &imageview);
+                        **NCNN_LOGE
+                    }
+                }
+                dummy_image_readonly.create(1, 4u, dummy_allocator);
+                /* /media/loongson/phd19/home/zhou/graduate9/work/ncnn/src/mat.cpp:855 */
+                VkDummyCompute cmd(vkdev);
+                class VkDummyCompute : public VkCompute
+                cmd.record_dummy(dummy_buffer);
+                /* /media/loongson/phd19/home/zhou/graduate9/work/ncnn/src/gpu.cpp:1780 */
+                void record_dummy(const VkMat& buffer) {
+                    barrier_readwrite(buffer);
+                    /* /media/loongson/phd19/home/zhou/graduate9/work/ncnn/src/command.cpp:2601 */
+                    void VkCompute::barrier_readwrite(const VkMat& binding) {
+                        (binding.data->access_flags & VK_ACCESS_SHADER_WRITE_BIT || binding.data->stage_flags != VK_PIPELINE_STAGE_COMPUTE_SHADER_BIT)
+                        vkdev->info.support_VK_KHR_push_descriptor() --> vkCmdPipelineBarrier(d->compute_command_buffer, src_stage, dst_stage, 0, 0, 0, 1, barriers, 0, 0);
+                    }
+                }
+                cmd.record_dummy(dummy_image);
+                /* /media/loongson/phd19/home/zhou/graduate9/work/ncnn/src/gpu.cpp:1785 */
+                void record_dummy(const VkImageMat& image) {
+                    /* /media/loongson/phd19/home/zhou/graduate9/work/ncnn/src/command.cpp:2643 */
+                    void VkCompute::barrier_readwrite(const VkImageMat& binding) {
+                        (binding.data->access_flags & VK_ACCESS_SHADER_WRITE_BIT || binding.data->image_layout != VK_IMAGE_LAYOUT_GENERAL || binding.data->stage_flags != VK_PIPELINE_STAGE_COMPUTE_SHADER_BIT)
+                        vkdev->info.support_VK_KHR_push_descriptor() --> vkCmdPipelineBarrier(d->compute_command_buffer, src_stage, dst_stage, 0, 0, 0, 0, 0, 1, barriers);
+                    }
+                }
+                cmd.record_dummy_readonly(dummy_image_readonly);
+                /* /media/loongson/phd19/home/zhou/graduate9/work/ncnn/src/gpu.cpp:1790 */
+                void record_dummy_readonly(const VkImageMat& image) {
+                    barrier_readonly(image);
+                    /* /media/loongson/phd19/home/zhou/graduate9/work/ncnn/src/command.cpp:2691 */
+                    void VkCompute::barrier_readonly(const VkImageMat& binding) {
+                        vkCmdPipelineBarrier(d->compute_command_buffer, src_stage, dst_stage, 0, 0, 0, 0, 0, 1, barriers);
+                    }
+                }
+                return cmd.submit_and_wait();
+                /* /media/loongson/phd19/home/zhou/graduate9/work/ncnn/src/command.cpp:2292 */
+                int VkCompute::submit_and_wait() {
+                    vkdev->info.support_VK_KHR_push_descriptor()
+                    d->end_command_buffer();
+                    /* /media/loongson/phd19/home/zhou/graduate9/work/ncnn/src/command.cpp:338 */
+                    int VkComputePrivate::end_command_buffer() {
+                        VkResult ret = <<vkEndCommandBuffer(compute_command_buffer);
+                    }
+                    VkQueue compute_queue = vkdev->acquire_queue(vkdev->info.compute_queue_family_index());
+                    /* /media/loongson/phd19/home/zhou/graduate9/work/ncnn/src/gpu.cpp:2774 */
+                    VkQueue VulkanDevice::acquire_queue(uint32_t queue_family_index) const
+                    VkResult ret = <<vkQueueSubmit(compute_queue, 1, &submitInfo, d->compute_command_fence);
+                    vkdev->reclaim_queue(vkdev->info.compute_queue_family_index(), compute_queue);
+                    /* /media/loongson/phd19/home/zhou/graduate9/work/ncnn/src/gpu.cpp:2833 */
+                    void VulkanDevice::reclaim_queue(uint32_t queue_family_index, VkQueue queue) const
+                    VkResult ret = <<vkWaitForFences(vkdev->vkdevice(), 1, &d->compute_command_fence, VK_TRUE, (uint64_t)-1);
+                    d->delayed_records.size()
+                    d->delayed_records.clear();
                 }
             }
         }
+        d->pipeline_cache = new PipelineCache(this);
+        /* /media/loongson/phd19/home/zhou/graduate9/work/ncnn/src/pipelinecache.cpp:172 */
+        PipelineCache::PipelineCache(const VulkanDevice* _vkdev): vkdev(_vkdev), d(new PipelineCachePrivate)
+        memset(d->uop_packing, 0, sizeof(d->uop_packing));
     }
 }
 ```

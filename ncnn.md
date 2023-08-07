@@ -331,6 +331,7 @@ VulkanDevice* get_gpu_device(int device_index) {
     /* /media/loongson/phd19/home/zhou/graduate9/work/ncnn/src/gpu.cpp:2028 */
     VulkanDevice::VulkanDevice(int device_index)
     : info(get_gpu_info(device_index)), d(new VulkanDevicePrivate(this)) {
+  try_create_gpu_instance();
         std::vector<const char*> enabledExtensions;
         info.support_VK_KHR_8bit_storage() --> enabledExtensions.push_back("VK_KHR_8bit_storage");
         info.support_VK_KHR_16bit_storage() --> enabledExtensions.push_back("VK_KHR_16bit_storage");
@@ -360,7 +361,7 @@ VulkanDevice* get_gpu_device(int device_index) {
         <<vkGetDeviceQueue(d->device, info.compute_queue_family_index(), i, &d->compute_queues[i]);
         <<vkGetDeviceQueue(d->device, info.graphics_queue_family_index(), i, &d->graphics_queues[i]);
         <<vkGetDeviceQueue(d->device, info.transfer_queue_family_index(), i, &d->transfer_queues[i]);
-        // prepare immutable texelfetch sampler
+         prepare immutable texelfetch sampler
         VkSamplerCreateInfo samplerCreateInfo;
         ret = vkCreateSampler(d->device, &samplerCreateInfo, 0, &d->texelfetch_sampler);
         int cret = d->create_dummy_buffer_image();

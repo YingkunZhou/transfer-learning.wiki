@@ -466,3 +466,69 @@ VulkanDevice* get_gpu_device(int device_index) {
     }
 }
 ```
+
+```cpp
+net.load_param(param_file);
+/* /media/loongson/phd19/home/zhou/graduate9/work/ncnn/src/net.cpp:1859 */
+int Net::load_param(const char* protopath) {
+    int ret = load_param(fp);
+    /* /media/loongson/phd19/home/zhou/graduate9/work/ncnn/src/net.cpp:1845 */
+    int Net::load_param(FILE* fp) {
+        DataReaderFromStdio dr(fp);
+        return load_param(dr);
+        /* /media/loongson/phd19/home/zhou/graduate9/work/ncnn/src/net.cpp:1289 */
+        int Net::load_param(const DataReader& dr) {
+            SCAN_VALUE("%d", magic)
+            SCAN_VALUE("%d", layer_count)
+            SCAN_VALUE("%d", blob_count)
+            // TODO enable gpu when bf16 conversion implemented
+            if (opt.use_bf16_storage) --> opt.use_vulkan_compute = false;
+            ... ...
+            SCAN_VALUE("%255s", layer_type)
+            SCAN_VALUE("%255s", layer_name)
+            SCAN_VALUE("%d", bottom_count)
+            SCAN_VALUE("%d", top_count)
+            Layer* layer = create_overwrite_builtin_layer(layer_type);
+            /* /media/loongson/phd19/home/zhou/graduate9/work/ncnn/src/net.cpp:2204 */
+            Layer* Net::create_overwrite_builtin_layer(const char* type) {
+                int typeindex = layer_to_index(type);
+                /* /media/loongson/phd19/home/zhou/graduate9/work/ncnn/src/layer.cpp:208 */
+                int layer_to_index(const char* type)
+                return create_overwrite_builtin_layer(typeindex);
+                /* /media/loongson/phd19/home/zhou/graduate9/work/ncnn/src/net.cpp:2229 */
+                layer = create_layer(layer_type);
+                /* /media/loongson/phd19/home/zhou/graduate9/work/ncnn/src/layer.cpp:219 */
+                Layer* create_layer(const char* type) {
+                    int index = layer_to_index(type);
+                    return create_layer(index);
+                    /* /media/loongson/phd19/home/zhou/graduate9/work/ncnn/src/layer.cpp:229 */
+                    Layer* create_layer(int index) {
+                        layer_creator = layer_registry[index].creator;
+                        Layer* layer = layer_creator(0);
+                        /* /media/loongson/phd19/home/zhou/graduate9/work/ncnn/build/src/layer_declaration.h:340 */
+                        DEFINE_LAYER_CREATOR(Input_final)
+                        DEFINE_LAYER_CREATOR(Reshape_final)
+                    }
+                }
+            }
+            SCAN_VALUE("%255s", blob_name)
+            int pdlr = pd.load_param(dr);
+            /* /media/loongson/phd19/home/zhou/graduate9/work/ncnn/src/paramdict.cpp:247 */
+            int ParamDict::load_param(const DataReader& dr) {
+                clear();
+                bool is_float = vstr_is_float(vstr);
+                /* /media/loongson/phd19/home/zhou/graduate9/work/ncnn/src/paramdict.cpp:154 */
+                static bool vstr_is_float(const char vstr[16])
+            }
+            // pull out top shape hints
+            Mat shape_hints = pd.get(30, Mat());
+            shape_hints.empty()
+            layer->featmask = pd.get(31, 0);
+            int lr = layer->load_param(pd);
+            /* /media/loongson/phd19/home/zhou/graduate9/work/ncnn/src/layer/input.cpp:31 */
+            int Input::load_param(const ParamDict& pd)
+        }
+    }
+}
+```
+

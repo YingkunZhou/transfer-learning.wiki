@@ -1,3 +1,5 @@
+/media/loongson/phd19/home/zhou/graduate9/work/ncnn/build/src/layer_registry.h
+
 ```cpp
 /* /media/loongson/phd19/home/zhou/graduate9/work/ncnn/src/net.cpp:2423 */
 int Extractor::extract(const char* blob_name, Mat& feat, int type) {

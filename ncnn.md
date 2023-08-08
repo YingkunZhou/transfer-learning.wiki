@@ -776,3 +776,27 @@ int NetPrivate::do_forward_layer(const Layer* layer, std::vector<VkMat>& blob_ma
     }
 }
 ```
+
+```cpp
+ret == 0 && d->blob_mats[blob_index].dims == 0 && feat_gpu.dims != 0 -->
+cmd.record_download(feat_gpu, d->blob_mats[blob_index], d->opt);
+/* /media/loongson/phd19/home/zhou/graduate9/work/ncnn/src/command.cpp:494 */
+void VkCompute::record_download(const VkMat& src, Mat& dst, const Option& opt) {
+    vkdev->convert_packing(src, dst_staging, dst_elempack, *this, opt_staging);
+    /* /media/loongson/phd19/home/zhou/graduate9/work/ncnn/src/gpu.cpp:3065 */
+    void VulkanDevice::convert_packing(const VkMat& src, VkMat& dst, int dst_elempack, VkCompute& cmd, const Option& _opt) const {
+        const ncnn::Packing_vulkan* uop = d->get_utility_operator(0, 0, cast_type_from_index, cast_type_to_index, packing_type_to_index);
+        /* /media/loongson/phd19/home/zhou/graduate9/work/ncnn/src/gpu.cpp:1899 */
+        const ncnn::Packing_vulkan* VulkanDevicePrivate::get_utility_operator(int storage_type_from, int storage_type_to, int cast_type_from_index, int cast_type_to_index, int packing_type_to_index) const {
+            const ncnn::Packing_vulkan* cached_uop = uop_packing[storage_type_from][storage_type_to][cast_type_from_index][cast_type_to_index][packing_type_to_index];
+            ncnn::Packing_vulkan* uop = new ncnn::Packing_vulkan;
+            uop->load_param(pd);
+            uop->create_pipeline(opt);
+            uop_packing[storage_type_from][storage_type_to][cast_type_from_index][cast_type_to_index][packing_type_to_index] = uop;
+        }
+        uop->forward(src, dst, cmd, opt);
+        /* /media/loongson/phd19/home/zhou/graduate9/work/ncnn/src/layer/vulkan/packing_vulkan.cpp:257 */
+        int Packing_vulkan::forward(const VkMat& bottom_blob, VkMat& top_blob, VkCompute& cmd, const Option& opt) const
+    }
+}
+```

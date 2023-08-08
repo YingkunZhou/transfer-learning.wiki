@@ -23,7 +23,7 @@ Extractor Net::create_extractor() const {
 }
 ```
 
-ex.input(input_names[0], input_tensor);
+# ex.input(input_names[0], input_tensor);
 
 ```cpp
 /* /media/loongson/phd19/home/zhou/graduate9/work/ncnn/src/net.cpp:2407 */

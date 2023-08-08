@@ -1,4 +1,9 @@
+```bash
+b /media/loongson/phd19/home/zhou/graduate9/work/ncnn/src/allocator.cpp:784
+b /media/loongson/phd19/home/zhou/graduate9/work/ncnn/src/allocator.cpp:1041
+b /media/loongson/phd19/home/zhou/graduate9/work/ncnn/src/allocator.cpp:1234
 /media/loongson/phd19/home/zhou/graduate9/work/ncnn/build/src/layer_registry.h
+```
 
 # ex.extract(output_names[0], output_tensor);
 

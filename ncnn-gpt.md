@@ -1,3 +1,5 @@
+# [ncnn::Extractor ex = net.create_extractor();](https://github.com/YingkunZhou/transfer-learning/wiki/ncnn#ncnnextractor-ex--netcreate_extractor)
+
 这段代码是一个名为 Extractor::extract 的函数，用于在 ncnn 框架中从网络中提取特征。
 
 函数的参数包括 blob_index、feat 和 type。blob_index 表示要提取特征的 blob 索引，feat 是用于存储提取得到的特征的 Mat 对象，type 表示特征的类型。

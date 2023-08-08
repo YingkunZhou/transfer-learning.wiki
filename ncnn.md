@@ -5,6 +5,36 @@ b /media/loongson/phd19/home/zhou/graduate9/work/ncnn/src/allocator.cpp:1234
 /media/loongson/phd19/home/zhou/graduate9/work/ncnn/build/src/layer_registry.h
 ```
 
+# ncnn::Extractor ex = net.create_extractor();
+
+```cpp
+/* /media/loongson/phd19/home/zhou/graduate9/work/ncnn/src/net.cpp:2088 */
+Extractor Net::create_extractor() const {
+    return Extractor(this, d->blobs.size());
+    /* /media/loongson/phd19/home/zhou/graduate9/work/ncnn/src/net.cpp:2273 */
+    Extractor::Extractor(const Net* _net, size_t blob_count): d(new ExtractorPrivate(_net)) {
+        d->blob_mats.resize(blob_count);
+        d->opt = d->net->opt;
+        d->local_blob_vkallocator = 0;
+        d->local_staging_vkallocator = 0;
+        d->blob_mats_gpu.resize(blob_count);
+        d->blob_mats_gpu_image.resize(blob_count);
+    }
+}
+```
+
+ex.input(input_names[0], input_tensor);
+
+```cpp
+/* /media/loongson/phd19/home/zhou/graduate9/work/ncnn/src/net.cpp:2407 */
+int Extractor::input(const char* blob_name, const Mat& in) {
+    return input(blob_index, in);
+    /* /media/loongson/phd19/home/zhou/graduate9/work/ncnn/src/net.cpp:2444 */
+    int Extractor::input(int blob_index, const Mat& in)
+    d->blob_mats[blob_index] = in;
+}
+```
+
 # ex.extract(output_names[0], output_tensor);
 
 ```cpp

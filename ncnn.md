@@ -532,3 +532,169 @@ int Net::load_param(const char* protopath) {
 }
 ```
 
+```cpp
+net.load_model(model_file);
+/* /media/loongson/phd19/home/zhou/graduate9/work/ncnn/src/net.cpp:1900 */
+int Net::load_model(const char* modelpath) {
+    int ret = load_model(fp);
+    /* /media/loongson/phd19/home/zhou/graduate9/work/ncnn/src/net.cpp:1893 */
+    int Net::load_model(FILE* fp) {
+        return load_model(dr);
+        /* /media/loongson/phd19/home/zhou/graduate9/work/ncnn/src/net.cpp:1726 */
+        int Net::load_model(const DataReader& dr) {
+            ModelBinFromDataReader mb(dr);
+            /* /media/loongson/phd19/home/zhou/graduate9/work/ncnn/src/modelbin.cpp:74 */
+            ModelBinFromDataReader::ModelBinFromDataReader(const DataReader& _dr) : ModelBin(), d(new ModelBinFromDataReaderPrivate(_dr))
+            int lret = layer->load_model(mb);
+            /* /media/loongson/phd19/home/zhou/graduate9/work/ncnn/src/layer/memorydata.cpp:36 */
+            int MemoryData::load_model(const ModelBin& mb) {
+                data = mb.load(w, h, c, 1);
+                /* /media/loongson/phd19/home/zhou/graduate9/work/ncnn/src/modelbin.cpp:46 */
+                Mat ModelBin::load(int w, int h, int c, int type) const {
+                    Mat m = load(w * h * c, type);
+                    /* /media/loongson/phd19/home/zhou/graduate9/work/ncnn/src/modelbin.cpp:94 */
+                    Mat ModelBinFromDataReader::load(int w, int type) const
+                    return m.reshape(w, h, c);
+                    /* /media/loongson/phd19/home/zhou/graduate9/work/ncnn/src/mat.cpp:144 */
+                    Mat Mat::reshape(int _w, int _h, int _c, Allocator* _allocator) const {
+                        m.create(_w, _h, _c, elemsize, elempack, _allocator);
+                        /* /media/loongson/phd19/home/zhou/graduate9/work/ncnn/src/mat.cpp:440 */
+                        void Mat::create(int _w, int _h, int _c, size_t _elemsize, int _elempack, Allocator* _allocator) {
+                            data = fastMalloc(totalsize + (int)sizeof(*refcount));
+                            /* /media/loongson/phd19/home/zhou/graduate9/work/ncnn/src/allocator.h:76 */
+                            static NCNN_FORCEINLINE void* fastMalloc(size_t size)
+                        }
+                    }
+                }
+            }
+            d->pipeline_cache = new PipelineCache(d->vkdev);
+            Option opt1 = get_masked_option(opt, layer->featmask);
+            /* /media/loongson/phd19/home/zhou/graduate9/work/ncnn/src/net.cpp:113 */
+            static Option get_masked_option(const Option& opt, int featmask)
+            int cret = layer->create_pipeline(opt1);
+            /* /media/loongson/phd19/home/zhou/graduate9/work/ncnn/build/src/layer_declaration.h:332 */
+            ncnn::Input_final::create_pipeline(ncnn::Option const&)
+            /* /media/loongson/phd19/home/zhou/graduate9/work/ncnn/build/src/layer_declaration.h:391 */
+            ncnn::MemoryData_final::create_pipeline {
+                int ret = MemoryData_vulkan::create_pipeline(opt)
+                /* /media/loongson/phd19/home/zhou/graduate9/work/ncnn/src/layer/vulkan/memorydata_vulkan.cpp:28 */
+                int MemoryData_vulkan::create_pipeline(const Option& opt) {
+                    vkdev->shape_support_image_storage(out_shape_packed)
+                }
+            }
+            d->local_blob_allocator = new PoolAllocator;
+            d->local_blob_allocator->set_size_compare_ratio(0.f);
+            d->local_workspace_allocator = new PoolAllocator;
+            d->local_workspace_allocator->set_size_compare_ratio(0.f);
+            ret = d->upload_model();
+            /* /media/loongson/phd19/home/zhou/graduate9/work/ncnn/src/net.cpp:134 */
+            int NetPrivate::upload_model() {
+                ncnn::VkTransfer cmd(vkdev);
+                /* /media/loongson/phd19/home/zhou/graduate9/work/ncnn/src/command.cpp:2985 */
+                VkTransfer::VkTransfer(const VulkanDevice* _vkdev): vkdev(_vkdev), d(new VkTransferPrivate(_vkdev))
+                weight_vkallocator = new VkWeightAllocator(vkdev);
+                /* /media/loongson/phd19/home/zhou/graduate9/work/ncnn/src/allocator.cpp:1144 */
+                VkWeightAllocator::VkWeightAllocator(const VulkanDevice* _vkdev, size_t preferred_block_size): VkAllocator(_vkdev), d(new VkWeightAllocatorPrivate)
+                weight_staging_vkallocator = new VkWeightStagingAllocator(vkdev);
+                /* /media/loongson/phd19/home/zhou/graduate9/work/ncnn/src/allocator.cpp:1802 */
+                VkWeightStagingAllocator::VkWeightStagingAllocator(const VulkanDevice* _vkdev): VkAllocator(_vkdev), d(new VkWeightStagingAllocatorPrivate)
+                layers[i]->upload_model(cmd, get_masked_option(opt_upload, layers[i]->featmask))
+                /* /media/loongson/phd19/home/zhou/graduate9/work/ncnn/src/net.cpp:113 */
+                static Option get_masked_option(const Option& opt, int featmask)
+                /* /media/loongson/phd19/home/zhou/graduate9/work/ncnn/src/layer/vulkan/memorydata_vulkan.cpp:65 */
+                int MemoryData_vulkan::upload_model(VkTransfer& cmd, const Option& opt) {
+                    const Mat& shape = data.shape();
+                    convert_packing(data, data_packed, elempack, opt);
+                    /* /media/loongson/phd19/home/zhou/graduate9/work/ncnn/src/mat.cpp:1560 */
+                    void convert_packing(const Mat& src, Mat& dst, int _elempack, const Option& opt) {
+                        Layer* packing = create_layer(LayerType::Packing); {
+                            Layer* layer = layer_creator(0);
+                            /* /media/loongson/phd19/home/zhou/graduate9/work/ncnn/build/src/layer_declaration.h:1252 */
+                            DEFINE_LAYER_CREATOR(Packing_final)
+                        }
+                        packing->load_param(pd);
+                        /* /media/loongson/phd19/home/zhou/graduate9/work/ncnn/src/layer/packing.cpp:27 */
+                        int Packing::load_param(const ParamDict& pd)
+                        packing->create_pipeline(opt);
+                        packing->forward(src, dst, opt);
+                        /* /media/loongson/phd19/home/zhou/graduate9/work/ncnn/src/layer/arm/packing_arm.cpp:37 */
+                        int Packing_arm::forward(const Mat& bottom_blob, Mat& top_blob, const Option& opt) const {
+                            !use_padding
+                            top_blob.create(w, h, outc, out_elemsize, out_elempack, opt.blob_allocator);
+                            pack1to4
+                            // why GDB cannot step
+                            #pragma omp parallel for num_threads(opt.num_threads)
+                        }
+                        packing->destroy_pipeline(opt);
+                    }
+                    cmd.record_upload(data_packed, data_gpu, opt, /*bool flatten*/ false);
+                    /* /media/loongson/phd19/home/zhou/graduate9/work/ncnn/src/command.cpp:2995 */
+                    void VkTransfer::record_upload(const Mat& src, VkMat& dst, const Option& opt, bool flatten) {
+                        src.elembits() == 32
+                        (opt.use_fp16_storage || (opt.use_fp16_packed && src.elempack % 4 == 0))
+                        cast_float32_to_float16(src, src_fp16, opt);
+                        /* /media/loongson/phd19/home/zhou/graduate9/work/ncnn/src/mat.cpp:1595 */
+                        void cast_float32_to_float16(const Mat& src, Mat& dst, const Option& opt) {
+                            Layer* cast = create_layer(LayerType::Cast); {
+                                /* /media/loongson/phd19/home/zhou/graduate9/work/ncnn/build/src/layer_declaration.h:1295 */
+                                DEFINE_LAYER_CREATOR(Cast_final)
+                                class Cast_final : virtual public Cast, virtual public Cast_vulkan, virtual public Cast_arm
+                            }
+                            cast->load_param(pd);
+                            /* /media/loongson/phd19/home/zhou/graduate9/work/ncnn/src/layer/cast.cpp:28 */
+                            int Cast::load_param(const ParamDict& pd)
+                            cast->create_pipeline(opt);
+                            cast->forward(src, dst, opt);
+                            /* /media/loongson/phd19/home/zhou/graduate9/work/ncnn/src/layer/arm/cast_arm.cpp:40 */
+                            int Cast_arm::forward(const Mat& bottom_blob, Mat& top_blob, const Option& opt) const {
+                                top_blob.create(w, h, channels, out_elemsize, elempack, opt.blob_allocator);
+                                (type_from == 1 && type_to == 2) -->
+                                cast_fp32_to_fp16_neon(bottom_blob, top_blob, opt);
+                                /* /media/loongson/phd19/home/zhou/graduate9/work/ncnn/src/layer/arm/cast_fp16.h:21 */
+                                static void cast_fp32_to_fp16_neon(const Mat& bottom_blob, Mat& top_blob, const Option& opt) {
+                                    #pragma omp parallel for num_threads(opt.num_threads)
+                                }
+                                cast->destroy_pipeline(opt);
+                            }
+                        }
+                        record_upload(src_fp16, dst, opt, flatten);
+                        void VkTransfer::record_upload(const Mat& src, VkMat& dst, const Option& opt, bool flatten) {
+                            Mat src_flattened = flatten ? src.reshape(src.w * src.h * src.c) : src;
+                            dst.create_like(src_flattened, opt.blob_vkallocator);
+                            /* /media/loongson/phd19/home/zhou/graduate9/work/ncnn/src/mat.cpp:816 */
+                            void VkMat::create_like(const Mat& m, VkAllocator* _allocator) {
+                                data = allocator->fastMalloc(totalsize);
+                                /* /media/loongson/phd19/home/zhou/graduate9/work/ncnn/src/allocator.cpp:1234 */
+                                VkBufferMemory* VkWeightAllocator::fastMalloc(size_t size) {
+                                    VkBufferMemory* block = new VkBufferMemory;
+                                    block->buffer = create_buffer(new_block_size, VK_BUFFER_USAGE_STORAGE_BUFFER_BIT | VK_BUFFER_USAGE_TRANSFER_DST_BIT);
+                                    vkdev->vkGetBufferMemoryRequirements2KHR(vkdev->vkdevice(), &bufferMemoryRequirementsInfo2, &memoryRequirements2);
+                                }
+
+                            }
+                            // memcpy src_flattened to device
+                            dst.allocator->mappable --> memcpy(dst.mapped_ptr(), src_flattened.data, src_flattened.total() * src_flattened.elemsize);
+                            dst.allocator->flush(dst.data);
+                            // barrier device host-write @ null to shader-read @ compute
+                            vkCmdPipelineBarrier(d->compute_command_buffer, src_stage, dst_stage, 0, 0, 0, 1, &barrier, 0, 0);
+                        }
+                    }
+                }
+                return cmd.submit_and_wait();
+                /* /media/loongson/phd19/home/zhou/graduate9/work/ncnn/src/command.cpp:3372 */
+                int VkTransfer::submit_and_wait() {
+                    !vkdev->info.unified_compute_transfer_queue()
+                    VkQueue compute_queue = vkdev->acquire_queue(vkdev->info.compute_queue_family_index());
+                    VkQueue transfer_queue = vkdev->acquire_queue(vkdev->info.transfer_queue_family_index());
+                    VkResult ret = vkQueueSubmit(transfer_queue, 1, &submitInfo, d->upload_command_fence);
+                    VkResult ret = vkQueueSubmit(compute_queue, 1, &submitInfo, d->compute_command_fence);
+                    vkdev->reclaim_queue(vkdev->info.transfer_queue_family_index(), transfer_queue);
+                    vkdev->reclaim_queue(vkdev->info.compute_queue_family_index(), compute_queue);
+                    VkFence fences[2] = {d->upload_command_fence, d->compute_command_fence};
+                    VkResult ret = vkWaitForFences(vkdev->vkdevice(), 2, fences, VK_TRUE, (uint64_t)-1);
+                }
+            }
+        }
+    }
+}
+```

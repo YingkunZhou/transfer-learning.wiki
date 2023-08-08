@@ -1,4 +1,4 @@
-#[ex.extract(output_names[0], output_tensor);](https://github.com/YingkunZhou/transfer-learning/wiki/ncnn#exextractoutput_names0-output_tensor)
+# [ex.extract(output_names[0], output_tensor);](https://github.com/YingkunZhou/transfer-learning/wiki/ncnn#exextractoutput_names0-output_tensor)
 
 这段代码是一个名为 Extractor::extract 的函数，用于在 ncnn 框架中从网络中提取特征。
 

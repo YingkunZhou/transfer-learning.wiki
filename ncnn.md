@@ -1,5 +1,7 @@
 /media/loongson/phd19/home/zhou/graduate9/work/ncnn/build/src/layer_registry.h
 
+# ex.extract(output_names[0], output_tensor);
+
 ```cpp
 /* /media/loongson/phd19/home/zhou/graduate9/work/ncnn/src/net.cpp:2423 */
 int Extractor::extract(const char* blob_name, Mat& feat, int type) {
@@ -203,6 +205,8 @@ int Extractor::extract(const char* blob_name, Mat& feat, int type) {
 }
 ```
 
+# global allocator
+
 ```cpp
 g_blob_pool_allocator.set_size_compare_ratio(0.f);
 /* /media/loongson/phd19/home/zhou/graduate9/work/ncnn/src/allocator.cpp:272 */
@@ -214,8 +218,9 @@ void PoolAllocator::set_size_compare_ratio(float scr)
     d->size_compare_ratio = (unsigned int)(scr * 256);
 ```
 
+# g_vkdev = ncnn::get_gpu_device(gpu_device);
+
 ```cpp
-g_vkdev = ncnn::get_gpu_device(gpu_device);
 /* /media/loongson/phd19/home/zhou/graduate9/work/ncnn/src/gpu.cpp:3285 */
 VulkanDevice* get_gpu_device(int device_index) {
     try_create_gpu_instance();
@@ -467,8 +472,9 @@ VulkanDevice* get_gpu_device(int device_index) {
 }
 ```
 
+# net.load_param(param_file);
+
 ```cpp
-net.load_param(param_file);
 /* /media/loongson/phd19/home/zhou/graduate9/work/ncnn/src/net.cpp:1859 */
 int Net::load_param(const char* protopath) {
     int ret = load_param(fp);
@@ -532,8 +538,9 @@ int Net::load_param(const char* protopath) {
 }
 ```
 
+# net.load_model(model_file);
+
 ```cpp
-net.load_model(model_file);
 /* /media/loongson/phd19/home/zhou/graduate9/work/ncnn/src/net.cpp:1900 */
 int Net::load_model(const char* modelpath) {
     int ret = load_model(fp);

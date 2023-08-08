@@ -746,3 +746,33 @@ int Net::load_model(const char* modelpath) {
     }
 }
 ```
+
+```cpp
+/* /media/loongson/phd19/home/zhou/graduate9/work/ncnn/src/net.cpp:325 */
+ret = do_forward_layer(layer, blob_mats_gpu, cmd, opt);
+/* /media/loongson/phd19/home/zhou/graduate9/work/ncnn/src/net.cpp:880 */
+int NetPrivate::do_forward_layer(const Layer* layer, std::vector<VkMat>& blob_mats_gpu, VkCompute& cmd, const Option& opt) const {
+    opt.lightmode
+    !layer->support_inplace
+    int ret = layer->forward(bottom_blobs, top_blobs, cmd, opt);
+    /* /media/loongson/phd19/home/zhou/graduate9/work/ncnn/src/layer/vulkan/memorydata_vulkan.cpp:90 */
+    int MemoryData_vulkan::forward(const std::vector<VkMat>& /*bottom_blobs*/, std::vector<VkMat>& top_blobs, VkCompute& cmd, const Option& opt) const {
+        cmd.record_clone(data_gpu, top_blob, opt);
+        /* /media/loongson/phd19/home/zhou/graduate9/work/ncnn/src/command.cpp:979 */
+        void VkCompute::record_clone(const VkMat& src, VkMat& dst, const Option& opt) {
+            dst.create_like(src, opt.blob_vkallocator);
+            /* /media/loongson/phd19/home/zhou/graduate9/work/ncnn/src/mat.cpp:829 */
+            void VkMat::create_like(const VkMat& m, VkAllocator* _allocator) {
+                create(m.w, m.h, m.c, m.elemsize, m.elempack, _allocator);
+            }
+            (src.data->access_flags & VK_ACCESS_TRANSFER_WRITE_BIT || src.data->stage_flags != VK_PIPELINE_STAGE_TRANSFER_BIT) -->
+                vkdev->info.support_VK_KHR_push_descriptor() -->
+            vkCmdPipelineBarrier(d->compute_command_buffer, src_stage, dst_stage, 0, 0, 0, 1, barriers, 0, 0);
+            VkBufferCopy* regions = new VkBufferCopy[1];
+            // record device to staging
+            vkdev->info.support_VK_KHR_push_descriptor() -->
+            vkCmdCopyBuffer(d->compute_command_buffer, src.buffer(), dst.buffer(), 1, regions);
+        }
+    }
+}
+```

@@ -1,3 +1,5 @@
+#if NCNN_BENCHMARK
+
 ```bash
 b /media/loongson/phd19/home/zhou/graduate9/work/ncnn/src/allocator.cpp:784
 b /media/loongson/phd19/home/zhou/graduate9/work/ncnn/src/allocator.cpp:1041

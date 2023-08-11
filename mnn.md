@@ -519,6 +519,7 @@ Session* Interpreter::createSession(const ScheduleConfig& config) {
                 auto error = iter->allocMemory(firstMalloc, permitCodegen);
                 /* /media/loongson/phd19/home/zhou/graduate9/work/MNN/source/core/Pipeline.cpp:794 */
                 ErrorCode Pipeline::allocMemory(bool firstMalloc, bool permitCodegen) {
+                    mTuneAttr.autoSetOpType == false
                     auto code = _createExecutions(mInfo);
                     /* /media/loongson/phd19/home/zhou/graduate9/work/MNN/source/core/Pipeline.cpp:564 */
                     static ErrorCode _createExecutions(Schedule::PipelineInfo& mInfo) {
@@ -746,6 +747,9 @@ Session* Interpreter::createSession(const ScheduleConfig& config) {
                                     }
                                 }
                                 mHostBuffer->unmap();
+                                auto key    = std::make_tuple(dstTensor, true, format);
+                                auto iter   = mConverters.find(key);
+                                ~~iter == mConverters.end() -->~~
                                 auto converter = std::make_shared<VulkanImageConverter>(this);
                                 /* /media/loongson/phd19/home/zhou/graduate9/work/MNN/source/backend/vulkan/image/execution/VulkanImageConverter.cpp:15 */
                                 VulkanImageConverter::VulkanImageConverter(const VulkanBackend* bn) {
@@ -901,8 +905,188 @@ Session* Interpreter::createSession(const ScheduleConfig& config) {
                         WrapExecution::needWrap(t, curBackend) == false
                         /* /media/loongson/phd19/home/zhou/graduate9/work/MNN/source/core/WrapExecution.cpp:21 */
                     }
+                    // Compute RefCount Begin
+                    auto& iterP : buffer.command
+                    auto& iter = *iterP;
+                    auto t : iter.workInputs
+                    auto des = TensorUtils::getDescribe(t);
+                    des->useCount = 0;
+                    des->useCount += 1;
+                    // Compute RefCount End
+                    // Alloc tensor
+                    mBackend->onResizeBegin();
+                    /* /media/loongson/phd19/home/zhou/graduate9/work/MNN/source/backend/vulkan/image/backend/VulkanBackend.cpp:112 */
+                    void VulkanBackend::onResizeBegin() {
+                        mInitBuffer->begin(0);
+                        /* /media/loongson/phd19/home/zhou/graduate9/work/MNN/source/backend/vulkan/component/VulkanCommandPool.cpp:92 */
+                        void VulkanCommandPool::Buffer::begin(VkCommandBufferUsageFlags flag) const {
+                            vkResetCommandBuffer(mBuffer, 0);
+                            CALL_VK(vkBeginCommandBuffer(mBuffer, &cmdBufferBeginInfo));
+                        }
+                    }
+                    auto allocRes = _allocTensor(t, curBackend, mOutputStatic); | auto t : iter.workInputs
+                    auto res = _allocTensor(t, curBackend, mOutputStatic); | auto t : iter.workOutputs
+                    /* /media/loongson/phd19/home/zhou/graduate9/work/MNN/source/core/Pipeline.cpp:150 */
+                    static bool _allocTensor(Tensor* t, Backend* curBackend, bool outputStatic) {
+                        auto memoryType = _getTensorStorageType(t, outputStatic);
+                        auto bn         = TensorUtils::getDescribe(t)->getBackend();
+                        auto des = TensorUtils::getDescribe(t);
+                        nullptr == des->mem.get() -->
+                        TensorUtils::setLinearLayout(t);
+                        /* /media/loongson/phd19/home/zhou/graduate9/work/MNN/source/core/TensorUtils.cpp:124 */
+                        void TensorUtils::setLinearLayout(Tensor* tensor)
+                        auto res     = curBackend->onAcquireBuffer(t, memoryType);
+                        /* /media/loongson/phd19/home/zhou/graduate9/work/MNN/source/core/Backend.cpp:76 */
+                        bool Backend::onAcquireBuffer(const Tensor* tensor, StorageType storageType) {
+                            /* /media/loongson/phd19/home/zhou/graduate9/work/MNN/source/backend/vulkan/image/backend/VulkanBackend.cpp:138 */
+                            Backend::MemObj* VulkanBackend::onAcquire(const Tensor* tensor, StorageType storageType) {
+                                Backend::STATIC != storageType -->
+                                bool separate  = storageType == Backend::DYNAMIC_SEPERATE;
+                                auto newBuffer = std::make_shared<VulkanTensor>(MTensor, getDynamicMemoryPool(), device().proty().limits, separate); {
+                                    separate == true -->
+                                    // alloc otherwise
+                                    pointer = mAllocator->onAlloc(size, align);
+                                    /* /media/loongson/phd19/home/zhou/graduate9/work/MNN/source/core/BufferAllocator.cpp:40 */
+                                    virtual std::pair<void*, size_t> onAlloc(size_t size, size_t align) override {
+                                        return mParent->alloc(size, false, align);
+                                        /* /media/loongson/phd19/home/zhou/graduate9/work/MNN/source/core/BufferAllocator.cpp:89 */ {
+                                            separate == false
+                                            pointer = mAllocator->onAlloc(size, align);
+                                            /* /media/loongson/phd19/home/zhou/graduate9/work/MNN/source/backend/vulkan/component/VulkanMemoryPool.cpp:30 */
+                                            // TODO: 哪里来的4608？！
+                                            virtual std::pair<void*, size_t> onAlloc(size_t size, size_t align) override {
+                                                auto mem = new VulkanMemory(mDevice, info);
+                                                /* /media/loongson/phd19/home/zhou/graduate9/work/MNN/source/backend/vulkan/component/VulkanMemoryPool.cpp:11 */
+                                                VulkanMemory::VulkanMemory(const VulkanDevice& dev, const VkMemoryAllocateInfo& info) : mDevice(dev) {
+                                                    CALL_VK(mDevice.allocMemory(mMemory, info));
+                                                    /*  */
+                                                    const VkResult VulkanDevice::allocMemory(VkDeviceMemory& memory, const VkMemoryAllocateInfo& allocateInfo, const VkAllocationCallbacks* allocator) const {
+                                                        return vkAllocateMemory(mDevice, &allocateInfo, allocator, &memory);
+                                                    }
+                                                }
+                                                return std::make_pair(mem, 0);
+                                            }
+                                        }
+                                    }
+                                }
+                                MTensor->buffer().device = (uint64_t)(newBuffer.get());
+                                mAllBuffers.insert(std::make_pair(MTensor->buffer().device, newBuffer));
+                                return new VulkanMemRelease(newBuffer);
+                            }
+                        }
+                    }
+                    auto code = iter.execution->onResize(iter.workInputs, iter.workOutputs);
+                    /* /media/loongson/phd19/home/zhou/graduate9/work/MNN/source/backend/vulkan/image/execution/VulkanBasicExecution.cpp:58 */
+                    ErrorCode VulkanBasicExecutionDirect::onResize(const std::vector<Tensor *> &inputs, const std::vector<Tensor *> &outputs) {
+                        auto initCmdBuffer = static_cast<VulkanBackend*>(backend())->getInitCommandBuffer(); {
+                            return mInitBuffer.get();
+                        }
+                        _initLayout(inputs, outputs, initCmdBuffer);
+                        /* /media/loongson/phd19/home/zhou/graduate9/work/MNN/source/backend/vulkan/image/execution/VulkanBasicExecution.cpp:28 */
+                        static void _initLayout(const std::vector<Tensor *> &inputs, const std::vector<Tensor *> &outputs, const VulkanCommandPool::Buffer* initCmdBuffer) {
+                            // the second input
+                            img->currentLayout() == VK_IMAGE_LAYOUT_UNDEFINED
+                            img->barrierRead(initCmdBuffer->get());
+                            /* /media/loongson/phd19/home/zhou/graduate9/work/MNN/source/backend/vulkan/component/VulkanImage.cpp:122 */
+                            void VulkanImage::barrierRead
+                        }
+                        mCmdBuffer->begin(0);
+                        /* /media/loongson/phd19/home/zhou/graduate9/work/MNN/source/backend/vulkan/component/VulkanCommandPool.cpp:92 */
+                        void VulkanCommandPool::Buffer::begin
+                        auto code = mEncoder->onEncode(inputs, outputs, mCmdBuffer.get());
+                        /* /media/loongson/phd19/home/zhou/graduate9/work/MNN/source/backend/vulkan/image/execution/VulkanBinary.cpp:99 */
+                        ErrorCode VulkanBinary::onEncode(const std::vector<Tensor*>& inputs, const std::vector<Tensor*>& outputs, const VulkanCommandPool::Buffer* cmdBuffer) {
+                            auto input0T = (VulkanTensor*)(inputs[0]->deviceId());
+                            auto input1T = (VulkanTensor*)(inputs[1]->deviceId());
+                            auto outputT = (VulkanTensor*)(outputs[0]->deviceId());
+                            auto vkBn = (VulkanBackend*)backend();
+                            int number = outputT->imageSize() * ((int)inputs.size() - 1);
+                            mConstBuffer.size() != number -->
+                            mConstBuffer.resize(number);
+                            mConstBuffer[i] = std::make_shared<VulkanBuffer>(vkBn->getMemoryPool(), false, sizeof(ConstBuffer), nullptr, VK_BUFFER_USAGE_UNIFORM_BUFFER_BIT);
+                            /* /media/loongson/phd19/home/zhou/graduate9/work/MNN/source/backend/vulkan/component/VulkanBuffer.cpp:15 */
+                            VulkanBuffer::VulkanBuffer(const VulkanMemoryPool& pool, bool separate, size_t size, const void* hostData, VkBufferUsageFlags usage, VkSharingMode shared, VkFlags requirements_mask): mPool(pool)
+                        }
+                        img->barrierRead(mCmdBuffer->get());
+                        _postTreat(outputs, mCmdBuffer.get());
+                        /* /media/loongson/phd19/home/zhou/graduate9/work/MNN/source/backend/vulkan/image/execution/VulkanBasicExecution.cpp:42 */
+                        static void _postTreat(const std::vector<Tensor *> &outputs, const VulkanCommandPool::Buffer* initCmdBuffer) {
+                            img->currentLayout() == VK_IMAGE_LAYOUT_UNDEFINED --> img->barrierRead(initCmdBuffer->get());
+                        }
+                        mCmdBuffer->end();
+                        /* /media/loongson/phd19/home/zhou/graduate9/work/MNN/source/backend/vulkan/component/VulkanCommandPool.cpp:102 */
+                        void VulkanCommandPool::Buffer::end() const {
+                            CALL_VK(vkEndCommandBuffer(mBuffer));
+                        }
+                        return code;
+                    }
+                    // Free mid tensor
+                    _releaseTensor(t, mAllocInput); | auto t : iter.workInputs
+                    /* /media/loongson/phd19/home/zhou/graduate9/work/MNN/source/core/Pipeline.cpp:137 */
+                    static void _releaseTensor(Tensor* origin, bool mAllocInput) {
+                        TensorUtils::getDescribe(origin)->useCount -= 1;
+                        (0 == TensorUtils::getDescribe(origin)->useCount && TensorUtils::getDescribe(origin)->memoryType == Tensor::InsideDescribe::MEMORY_BACKEND)
+                        auto needRelease = _needRelease(origin, !mAllocInput);
+                        /* /media/loongson/phd19/home/zhou/graduate9/work/MNN/source/core/Pipeline.cpp:123 */
+                        static bool _needRelease(const Tensor* tensor, bool inputOutside) {
+                            ensorUsage::CONSTANT == usage --> return false
+                            MNN::Tensor::InsideDescribe::INPUT --> return true
+                        }
+                        nullptr != bn && needRelease -->
+                        // For zeroshape may not has bn
+                        bn->onReleaseBuffer(origin, Backend::DYNAMIC);
+                        /* /media/loongson/phd19/home/zhou/graduate9/work/MNN/source/core/Backend.cpp:87 */
+                        bool Backend::onReleaseBuffer(const Tensor* tensor, StorageType storageType) {
+                            TensorUtils::getDescribe(tensor)->mem.reset(nullptr); // Free:
+                        }
+                    }
+                    // Recycle All Dynamic Tensor
+                    _recycleDynamicMemory(c.get());
+                    /* /media/loongson/phd19/home/zhou/graduate9/work/MNN/source/core/Pipeline.cpp:778 */
+                    void Pipeline::_recycleDynamicMemory(Command* command) {
+                        auto& t : command->workOutputs | auto& t : command->workInputs
+                        auto memoryType = _getTensorStorageType(t, mOutputStatic);
+                        /* /media/loongson/phd19/home/zhou/graduate9/work/MNN/source/core/Pipeline.cpp:111 */
+                        static Backend::StorageType _getTensorStorageType(const Tensor* tensor, bool outputStatic)
+                        Backend::DYNAMIC == memoryType --> TensorUtils::getDescribe(t)->mem.reset(nullptr);
+                    }
+                    mBackend->onResizeEnd();
+                    /* /media/loongson/phd19/home/zhou/graduate9/work/MNN/source/backend/vulkan/image/backend/VulkanBackend.cpp:118 */
+                    void VulkanBackend::onResizeEnd() {
+                        mInitBuffer->end(); {
+                            /* /media/loongson/phd19/home/zhou/graduate9/work/MNN/source/backend/vulkan/component/VulkanCommandPool.cpp:102 */
+                            void VulkanCommandPool::Buffer::end() const { CALL_VK(vkEndCommandBuffer(mBuffer)); }
+                        }
+                        mCmdBuffers.emplace_back(mInitBuffer->get());
+                        _finish();
+                        /* /media/loongson/phd19/home/zhou/graduate9/work/MNN/source/backend/vulkan/image/backend/VulkanBackend.cpp:233 */
+                        void VulkanBackend::_finish() const {
+                            auto fenceReal           = mFence->get();
+                            mFence->reset();
+                            CALL_VK(vkQueueSubmit(device().acquireDefaultDevQueue(), 1, &submit_info, fenceReal));
+                            auto res = mFence->wait();
+                            mCmdBuffers.clear();
+                        }
+                    }
+                }
+                mMemoryUsageMode == Interpreter::Session_Memory_Collect -->
+                iter.second->onGabageCollect(0);
+                /* /media/loongson/phd19/home/zhou/graduate9/work/MNN/source/backend/vulkan/runtime/VulkanRuntime.cpp:143 */
+                void VulkanRuntime::onGabageCollect(int level) {
+                    mBufferPool->release(false);
+                    /* /media/loongson/phd19/home/zhou/graduate9/work/MNN/source/core/BufferAllocator.cpp:165 */
+                    void BufferAllocator::release(bool allRelease)
+                    mMemoryPool->clear();
+                    mPipelineFactory->reset();
                 }
             }
+            // Reset cache
+            result->loadCache(nullptr, 0);
+            /* /media/loongson/phd19/home/zhou/graduate9/work/MNN/source/core/Session.cpp:88 */
+            bool Session::loadCache(const void* buffer, size_t size) {
+                auto res = iter.second->onSetCache(buffer, size);
+            }
+            mNet->sessions.emplace_back(std::move(newSession));
         }
     }
 }

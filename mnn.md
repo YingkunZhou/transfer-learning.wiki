@@ -11,8 +11,9 @@ static bool gResistor = []() {
 }();
 ```
 
+# std::shared_ptr<MNN::Interpreter> net(MNN::Interpreter::createFromFile(model_file.c_str()));
+
 ```cpp
-std::shared_ptr<MNN::Interpreter> net(MNN::Interpreter::createFromFile(model_file.c_str()));
 /* /media/loongson/phd19/home/zhou/graduate9/work/MNN/source/core/Interpreter.cpp:91 */
 Interpreter* Interpreter::createFromFile(const char* file) {
     Content* net = loadModelFile(file);
@@ -64,16 +65,18 @@ Interpreter* Interpreter::createFromFile(const char* file) {
 }
 ```
 
+# net->setSessionMode(MNN::Interpreter::Session_Release);
+
 ```cpp
-net->setSessionMode(MNN::Interpreter::Session_Release);
 /* /media/loongson/phd19/home/zhou/graduate9/work/MNN/source/core/Interpreter.cpp:156 */
 void Interpreter::setSessionMode(SessionMode mode) {
     /* /media/loongson/phd19/home/zhou/graduate9/work/MNN/include/MNN/Interpreter.hpp:134 */
 }
 ```
 
+# auto session = net->createSession(config);
+
 ```cpp
-auto session = net->createSession(config);
 /* /media/loongson/phd19/home/zhou/graduate9/work/MNN/source/core/Interpreter.cpp:351 */
 Session* Interpreter::createSession(const ScheduleConfig& config) {
     return createMultiPathSession({config});
